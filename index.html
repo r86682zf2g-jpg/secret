@@ -40,17 +40,22 @@ const msg = document.getElementById('msg');
 start.onclick = () => {
   start.style.display = 'none';
   heart.style.display = 'block';
-  const N = 70;
+  const N = 52;
   const scale = Math.min(innerWidth / 40, innerHeight / 45);
+  const at = t => [16 * Math.sin(t) ** 3, 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)];
+  // равные расстояния вдоль контура, чтобы слова не слипались
+  const pts = [], len = [0];
+  for (let k = 0; k <= 1000; k++) {
+    pts.push(at(k / 1000 * Math.PI * 2));
+    if (k) len.push(len[k-1] + Math.hypot(pts[k][0]-pts[k-1][0], pts[k][1]-pts[k-1][1]));
+  }
   for (let i = 0; i < N; i++) {
-    const t = i / N * Math.PI * 2;
-    const x = 16 * Math.sin(t) ** 3;
-    const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+    const [x, y] = pts[len.findIndex(l => l >= i / N * len[1000])];
     const s = document.createElement('span');
     s.textContent = words[i % words.length];
     s.style.left = (innerWidth / 2 + x * scale) + 'px';
     s.style.top = (innerHeight * 0.47 - y * scale) + 'px';
-    s.style.fontSize = (9 + Math.random() * 5) + 'px';
+    s.style.fontSize = (9 + Math.random() * 3) + 'px';
     heart.appendChild(s);
     setTimeout(() => s.style.opacity = 1, i * 60);
   }
